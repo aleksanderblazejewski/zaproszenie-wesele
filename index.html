@@ -6,16 +6,21 @@
   <title>Emilia &amp; Aleksander · 08.08.2027</title>
   <meta name="description" content="Emilia i Aleksander zapraszają na swój ślub i wesele, 8 sierpnia 2027, Bydgoszcz.">
   <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
   <meta property="og:title" content="Emilia &amp; Aleksander · Zaproszenie ślubne">
   <meta property="og:description" content="8 sierpnia 2027, Bydgoszcz. Prosimy o odpowiedź do 1 maja 2027.">
+  <meta property="og:image" content="assets/images/hero.jpg">
+  <meta property="og:image:alt" content="Emilia i Aleksander · 8 sierpnia 2027">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Jost:wght@300..500&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://images.unsplash.com">
 
-  <link rel="stylesheet" href="css/style.css?v=20261104c">
-  <link rel="stylesheet" href="css/envelope.css?v=20261104c">
+  <link rel="stylesheet" href="css/style.css?v=20261211h">
+  <link rel="stylesheet" href="css/envelope.css?v=20261211h">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -61,14 +66,26 @@
     <symbol id="orn-boho" viewBox="0 0 240 120"><use href="#orn-pampas" x="0" y="0" width="40" height="112" transform="rotate(-38 120 112) translate(86 4)"/><use href="#orn-pampas" x="0" y="0" width="40" height="112" transform="rotate(38 120 112) scale(-1 1) translate(-154 4)"/><use href="#orn-sprig" x="0" y="0" width="26" height="62" transform="rotate(-62 120 112) translate(104 46)"/><use href="#orn-sprig" x="0" y="0" width="26" height="62" transform="rotate(62 120 112) scale(-1 1) translate(-136 46)"/><use href="#orn-paisley" x="104" y="44" width="32" height="54"/><path vector-effect="non-scaling-stroke" d="M96 112h48"/><circle vector-effect="non-scaling-stroke" cx="90" cy="112" r="1.4" class="dot" fill="currentColor" stroke="none"/><circle vector-effect="non-scaling-stroke" cx="150" cy="112" r="1.4" class="dot" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-corner" viewBox="0 0 24 24"><path d="M0.5 0.5H23.5L0.5 23.5Z"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.5 8.5M18 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5 2.5 2.5 0 0 1 2.5 2.5Zm0 0V6.5l10-2v11"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
   </svg>
 
   <!-- =====================================================================
-       KOPERTA (intro). Otwiera się sama, karta wysuwa się z kieszeni,
-       potem całość gaśnie. Kliknięcie "Pomiń" lub Esc kończy od razu.
+       KOPERTA (intro). Otwiera się sama (pieczęć można też kliknąć wcześniej),
+       karta wysuwa się z kieszeni i osiada na kopercie, potem czyste przejście.
        ===================================================================== -->
-  <div class="intro" id="intro">
-    <div class="intro-table"></div>
+  <div class="intro" id="intro" tabindex="-1">
+    <div class="intro-table" aria-hidden="true">
+      <div class="intro-light"></div>
+      <svg class="intro-flora intro-flora-tl" viewBox="0 0 120 150" focusable="false"><use href="#orn-tuft"/></svg>
+      <svg class="intro-flora intro-flora-br" viewBox="0 0 120 150" focusable="false"><use href="#orn-tuft"/></svg>
+      <div class="intro-motes">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
 
     <div class="env-scene" id="env-scene" aria-hidden="true">
       <div class="env" id="env">
@@ -79,6 +96,52 @@
             <span>E &amp; A</span>
             <span>Bydgoszcz · 08.08.2027</span>
           </div>
+
+          <!-- Okolicznościowy znaczek ślubny + stempel pocztowy -->
+          <div class="env-postage">
+            <svg class="env-postmark" viewBox="0 0 120 76" focusable="false">
+              <defs>
+                <path id="pm-arc-top" d="M 16,40 A 26,26 0 0,1 68,40"/>
+                <path id="pm-arc-bot" d="M 65,43 A 24,24 0 0,1 19,43"/>
+              </defs>
+              <g fill="none" stroke="currentColor">
+                <circle cx="42" cy="40" r="30" stroke-width="0.9"/>
+                <circle cx="42" cy="40" r="21" stroke-width="0.65" stroke-dasharray="1.5 1.5"/>
+                <line x1="16" y1="34" x2="68" y2="34" stroke-width="0.6"/>
+                <line x1="16" y1="46" x2="68" y2="46" stroke-width="0.6"/>
+                <path d="M74 28q8-4 16 0t16 0M75 37q8-4 16 0t16 0M74 46q8-4 16 0t16 0" stroke-width="0.7" stroke-linecap="round"/>
+              </g>
+              <text font-family="Jost, sans-serif" font-size="6.4" letter-spacing="1.6" fill="currentColor">
+                <textPath href="#pm-arc-top" startOffset="50%" text-anchor="middle">BYDGOSZCZ</textPath>
+              </text>
+              <text x="42" y="42.4" text-anchor="middle" font-family="Jost, sans-serif" font-size="6.3" letter-spacing="0.8" fill="currentColor">08·08·2027</text>
+              <text x="42" y="57" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="7" letter-spacing="0.8" fill="currentColor">E &amp; A</text>
+            </svg>
+
+            <svg class="env-stamp" viewBox="0 0 68 82" focusable="false">
+              <defs>
+                <mask id="stamp-perf">
+                  <rect width="68" height="82" fill="#fff"/>
+                  <g fill="#000">
+                    <circle cx="6" cy="0" r="2.3"/><circle cx="15" cy="0" r="2.3"/><circle cx="24" cy="0" r="2.3"/><circle cx="34" cy="0" r="2.3"/><circle cx="44" cy="0" r="2.3"/><circle cx="53" cy="0" r="2.3"/><circle cx="62" cy="0" r="2.3"/>
+                    <circle cx="6" cy="82" r="2.3"/><circle cx="15" cy="82" r="2.3"/><circle cx="24" cy="82" r="2.3"/><circle cx="34" cy="82" r="2.3"/><circle cx="44" cy="82" r="2.3"/><circle cx="53" cy="82" r="2.3"/><circle cx="62" cy="82" r="2.3"/>
+                    <circle cx="0" cy="8" r="2.3"/><circle cx="0" cy="18" r="2.3"/><circle cx="0" cy="28" r="2.3"/><circle cx="0" cy="38" r="2.3"/><circle cx="0" cy="48" r="2.3"/><circle cx="0" cy="58" r="2.3"/><circle cx="0" cy="68" r="2.3"/><circle cx="0" cy="76" r="2.3"/>
+                    <circle cx="68" cy="8" r="2.3"/><circle cx="68" cy="18" r="2.3"/><circle cx="68" cy="28" r="2.3"/><circle cx="68" cy="38" r="2.3"/><circle cx="68" cy="48" r="2.3"/><circle cx="68" cy="58" r="2.3"/><circle cx="68" cy="68" r="2.3"/><circle cx="68" cy="76" r="2.3"/>
+                  </g>
+                </mask>
+              </defs>
+              <g mask="url(#stamp-perf)">
+                <rect width="68" height="82" fill="#FAF8F3"/>
+                <rect x="6" y="6" width="56" height="70" fill="none" stroke="#B08D57" stroke-width="0.9"/>
+                <rect x="8.5" y="8.5" width="51" height="65" fill="none" stroke="#B08D57" stroke-opacity="0.45" stroke-width="0.6"/>
+                <use href="#orn-paisley" x="21" y="13" width="26" height="36" fill="none" stroke="#B08D57" color="#B08D57" stroke-width="1"/>
+                <line x1="16" y1="54" x2="52" y2="54" stroke="#B08D57" stroke-opacity="0.5" stroke-width="0.6"/>
+                <text x="34" y="63.5" text-anchor="middle" font-family="Georgia, serif" font-size="8.2" letter-spacing="1.2" fill="#85662F">08 · VIII</text>
+                <text x="34" y="71" text-anchor="middle" font-family="Jost, sans-serif" font-size="5.6" letter-spacing="1.8" fill="#85662F">MMXXVII</text>
+              </g>
+            </svg>
+          </div>
+
           <div class="env-to">
             <span class="env-to-name" data-guest>Drodzy Goście</span>
             <span class="env-to-rule"></span>
@@ -90,6 +153,7 @@
           <div class="env-inside"></div>
 
           <div class="env-card" id="env-card">
+            <span class="env-card-sheen" aria-hidden="true"></span>
             <div class="env-card-inner">
               <span class="mono mono-deboss">E<i>&amp;</i>A</span>
               <p class="env-card-guest" data-guest>Drodzy Goście</p>
@@ -107,7 +171,31 @@
 
           <div class="env-flap" id="env-flap">
             <div class="env-flap-out">
-              <span class="env-seal"><span>E<i>&amp;</i>A</span></span>
+              <span class="env-seal" id="env-seal">
+                <svg class="env-seal-wax" viewBox="0 0 100 100" focusable="false">
+                  <defs>
+                    <radialGradient id="wax-grad" cx="35%" cy="30%" r="72%">
+                      <stop offset="0%" stop-color="#E5CB97"/>
+                      <stop offset="42%" stop-color="#C09A5E"/>
+                      <stop offset="80%" stop-color="#9A763E"/>
+                      <stop offset="100%" stop-color="#7B5C2C"/>
+                    </radialGradient>
+                    <radialGradient id="wax-inner" cx="62%" cy="66%" r="65%">
+                      <stop offset="0%" stop-color="#CFAF75"/>
+                      <stop offset="65%" stop-color="#A68249"/>
+                      <stop offset="100%" stop-color="#876632"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- organiczny, ręcznie odlany kształt pieczęci lakowej -->
+                  <path d="M51 3 C63 2, 74 7, 82 14 C91 21, 96 32, 97 44 C98 56, 94 69, 86 79 C78 89, 66 95, 53 96 C40 97, 27 94, 18 85 C9 76, 4 64, 3 51 C2 37, 7 24, 16 15 C25 6, 38 4, 51 3 Z" fill="url(#wax-grad)"/>
+                  <!-- miękki rąbek wosku -->
+                  <path d="M50 11 C61 11, 71 15, 78 22 C85 29, 89 39, 89 50 C89 61, 85 71, 78 78 C71 85, 61 89, 50 89 C39 89, 29 85, 22 78 C15 71, 11 61, 11 50 C11 39, 15 29, 22 22 C29 15, 39 11, 50 11 Z" fill="url(#wax-inner)" stroke="#EBD6A8" stroke-opacity="0.45" stroke-width="1.2"/>
+                  <!-- delikatny tłoczony pierścień wewnętrzny -->
+                  <circle cx="50" cy="50" r="34" fill="none" stroke="#FBF4E4" stroke-opacity="0.48" stroke-width="0.9"/>
+                  <circle cx="50" cy="50" r="31.5" fill="none" stroke="#6E5122" stroke-opacity="0.35" stroke-width="0.7"/>
+                </svg>
+                <span class="env-seal-mono">E<i>&amp;</i>A</span>
+              </span>
             </div>
             <div class="env-flap-in"></div>
           </div>
@@ -117,6 +205,9 @@
       <div class="env-shadow"></div>
     </div>
 
+    <button type="button" class="btn btn-gold intro-next" id="intro-next" tabindex="-1">
+      <span>Dalej</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg>
+    </button>
     <button type="button" class="intro-skip" id="intro-skip">Pomiń</button>
   </div>
 
@@ -126,15 +217,17 @@
   <header class="nav" id="nav">
     <a href="#zaproszenie" class="nav-mark" aria-label="Emilia i Aleksander, początek strony">E<i>&amp;</i>A</a>
     <nav class="nav-links" id="nav-links" aria-label="Sekcje zaproszenia">
+      <a href="#plan">Plan dnia</a>
       <a href="#miejsca">Miejsca</a>
       <a href="#informacje">Informacje</a>
       <a href="#galeria">Galeria</a>
-      <a href="#rsvp" class="nav-rsvp">Potwierdź obecność</a>
+      <a href="#rsvp" class="nav-rsvp" id="nav-rsvp">Potwierdź obecność</a>
     </nav>
     <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
       <span class="nav-toggle-lines" aria-hidden="true"></span>
       <span class="sr-only">Menu</span>
     </button>
+    <div class="read-progress" id="read-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
@@ -220,6 +313,70 @@
     </section>
 
     <!-- =================================================================
+         3. PLAN DNIA (czarna karta ze złotem)
+         ================================================================= -->
+    <section class="schedule" id="plan">
+      <header class="section-head" data-reveal>
+        <h2>Plan dnia</h2>
+        <p>Ramowy harmonogram naszej uroczystości, żebyście spokojnie zaplanowali ten dzień.</p>
+      </header>
+
+      <div class="card card-black card-schedule" data-reveal>
+        <ol class="timeline">
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-08T15:00">15:00</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Ceremonia zaślubin</h3>
+              <p>Msza Święta w&nbsp;Parafii pw.&nbsp;Przemienienia Pańskiego w&nbsp;Opławcu.</p>
+            </div>
+          </li>
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-08T16:30">16:30</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Przyjazd i&nbsp;życzenia</h3>
+              <p>Powitanie w&nbsp;Dworze Hulanka, lampka szampana i&nbsp;chwila na&nbsp;życzenia.</p>
+            </div>
+          </li>
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-08T17:30">17:30</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Obiad weselny</h3>
+              <p>Uroczysty obiad i&nbsp;pierwsze toasty przy wspólnych stołach.</p>
+            </div>
+          </li>
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-08T20:00">20:00</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Pierwszy taniec</h3>
+              <p>Oficjalne otwarcie parkietu i&nbsp;początek wieczornej zabawy.</p>
+            </div>
+          </li>
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-08T22:30">22:30</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Tort weselny</h3>
+              <p>Słodki akcent wieczoru w&nbsp;blasku zimnych ogni.</p>
+            </div>
+          </li>
+          <li class="timeline-item" data-reveal>
+            <time class="timeline-time" datetime="2027-08-09T00:00">00:00</time>
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-body">
+              <h3>Oczepiny i&nbsp;zabawa do&nbsp;rana</h3>
+              <p>Tradycyjne zabawy o&nbsp;północy i&nbsp;tańce do&nbsp;białego rana.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="schedule-note">Godziny po ceremonii są orientacyjne — najważniejsze, by dobrze się bawić.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
          4. MIEJSCA I DOJAZD
          ================================================================= -->
     <section class="places" id="miejsca">
@@ -238,14 +395,13 @@
           </figure>
           <h3>Parafia pw. Przemienienia Pańskiego</h3>
           <p class="place-when">Ślub · 15:00</p>
-          <p class="place-addr" id="addr-church">Opławiec, Bydgoszcz</p>
+          <p class="place-addr" id="addr-church">ul.&nbsp;Sanatoryjna&nbsp;45, 85&#8209;474&nbsp;Bydgoszcz (Opławiec)</p>
           <p class="place-note">Bezpłatny parking przy kościele i&nbsp;wzdłuż ulicy dojazdowej.</p>
           <div class="place-actions">
-            <a class="link-action" href="https://www.google.com/maps/search/?api=1&amp;query=Parafia+pw.+Przemienienia+Pa%C5%84skiego+Op%C5%82awiec+Bydgoszcz" target="_blank" rel="noopener noreferrer">
+            <a class="link-action" href="https://www.google.com/maps/search/?api=1&amp;query=Parafia+pw.+Przemienienia+Pa%C5%84skiego+Sanatoryjna+45+Bydgoszcz" target="_blank" rel="noopener noreferrer">
               <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Nawiguj
             </a>
-            <!-- Uzupełnijcie ulicę, gdy będzie potwierdzona (w adresie powyżej i w data-copy-text) -->
-            <button type="button" class="link-action" data-copy="#addr-church" data-copy-text="Parafia pw. Przemienienia Pańskiego, Opławiec, Bydgoszcz">
+            <button type="button" class="link-action" data-copy="#addr-church" data-copy-text="Parafia pw. Przemienienia Pańskiego, ul. Sanatoryjna 45, 85-474 Bydgoszcz">
               <svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Kopiuj adres
             </button>
           </div>
@@ -259,6 +415,7 @@
           <h3>Dwór Hulanka</h3>
           <p class="place-when">Wesele · po ceremonii</p>
           <p class="place-addr" id="addr-inn">ul.&nbsp;Pawłówek&nbsp;6, 85&#8209;438&nbsp;Bydgoszcz</p>
+          <p class="place-note">Przestronny, bezpłatny parking na&nbsp;terenie obiektu wśród sosen.</p>
           <div class="place-actions">
             <a class="link-action" href="https://www.google.com/maps/search/?api=1&amp;query=Dw%C3%B3r+Hulanka+Paw%C5%82%C3%B3wek+6+Bydgoszcz" target="_blank" rel="noopener noreferrer">
               <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Nawiguj
@@ -268,6 +425,16 @@
             </button>
           </div>
         </article>
+      </div>
+
+      <div class="places-route" data-reveal>
+        <div class="places-route-info">
+          <span class="places-route-label">Przejazd między miejscami</span>
+          <p>Z&nbsp;kościoła do&nbsp;Dworu Hulanka dotrzecie samochodem w&nbsp;ok.&nbsp;<strong>15&nbsp;minut</strong> (ok.&nbsp;12&nbsp;km).</p>
+        </div>
+        <a class="btn btn-line" href="https://www.google.com/maps/dir/?api=1&amp;origin=Parafia+pw.+Przemienienia+Pa%C5%84skiego,+Sanatoryjna+45,+Bydgoszcz&amp;destination=Dw%C3%B3r+Hulanka,+Paw%C5%82%C3%B3wek+6,+Bydgoszcz&amp;travelmode=driving" target="_blank" rel="noopener noreferrer">
+          <svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>Trasa z&nbsp;kościoła na&nbsp;salę
+        </a>
       </div>
 
       </div>
@@ -374,50 +541,65 @@
             <p class="field-error" id="err-attend" role="alert" hidden>Zaznaczcie jedną odpowiedź.</p>
           </fieldset>
 
-          <div class="attend-only" id="attend-only">
-            <div class="field-row">
+          <div class="attend-only" id="attend-only" aria-hidden="true">
+            <div class="attend-only-inner">
+              <div class="field-row">
+                <div class="field">
+                  <label for="rsvp-adults">Dorośli</label>
+                  <select id="rsvp-adults" name="adults">
+                    <option value="1">1 osoba</option>
+                    <option value="2">2 osoby</option>
+                    <option value="3">3 osoby</option>
+                    <option value="4">4 osoby</option>
+                    <option value="5">5 osób</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rsvp-children">Dzieci do 10 lat</label>
+                  <select id="rsvp-children" name="children">
+                    <option value="0" selected>brak</option>
+                    <option value="1">1 dziecko</option>
+                    <option value="2">2 dzieci</option>
+                    <option value="3">3 dzieci</option>
+                    <option value="4">4 dzieci</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="field">
-                <label for="rsvp-adults">Dorośli</label>
-                <select id="rsvp-adults" name="adults">
-                  <option value="1">1 osoba</option>
-                  <option value="2">2 osoby</option>
-                  <option value="3">3 osoby</option>
-                  <option value="4">4 osoby</option>
-                  <option value="5">5 osób</option>
+                <label for="rsvp-diet">Menu</label>
+                <select id="rsvp-diet" name="diet" aria-describedby="hint-diet">
+                  <option value="Standardowe">Standardowe</option>
+                  <option value="Wegetariańskie">Wegetariańskie</option>
+                  <option value="Wegańskie">Wegańskie</option>
+                  <option value="Bezglutenowe">Bezglutenowe</option>
+                  <option value="Mieszane (szczegóły w uwagach)">Mieszane (opiszemy w uwagach)</option>
+                </select>
+                <p class="field-hint" id="hint-diet" hidden>Jeśli wybieracie różne menu, wybierzcie „Mieszane” i&nbsp;dopiszcie szczegóły poniżej.</p>
+              </div>
+
+              <div class="field">
+                <label for="rsvp-stay">Nocleg / transport <span class="opt">(opcjonalnie)</span></label>
+                <select id="rsvp-stay" name="stay">
+                  <option value="">Nie potrzebujemy</option>
+                  <option value="Chętnie skorzystamy z noclegu">Chętnie skorzystamy z&nbsp;noclegu</option>
+                  <option value="Potrzebujemy informacji o transporcie">Potrzebujemy informacji o&nbsp;transporcie</option>
+                  <option value="Nocleg i transport">Nocleg i&nbsp;transport</option>
                 </select>
               </div>
+
               <div class="field">
-                <label for="rsvp-children">Dzieci do 10 lat</label>
-                <select id="rsvp-children" name="children">
-                  <option value="0" selected>brak</option>
-                  <option value="1">1 dziecko</option>
-                  <option value="2">2 dzieci</option>
-                  <option value="3">3 dzieci</option>
-                  <option value="4">4 dzieci</option>
-                </select>
+                <label for="rsvp-song">Piosenka na parkiet <span class="opt">(opcjonalnie)</span></label>
+                <input type="text" id="rsvp-song" name="song" placeholder="Wykonawca – tytuł" aria-describedby="hint-song">
+                <p class="field-hint" id="hint-song">Ta, przy której nie zejdziecie z&nbsp;parkietu.</p>
               </div>
-            </div>
-
-            <div class="field">
-              <label for="rsvp-diet">Menu</label>
-              <select id="rsvp-diet" name="diet">
-                <option value="Standardowe">Standardowe</option>
-                <option value="Wegetariańskie">Wegetariańskie</option>
-                <option value="Wegańskie">Wegańskie</option>
-                <option value="Bezglutenowe">Bezglutenowe</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="rsvp-song">Piosenka na parkiet <span class="opt">(opcjonalnie)</span></label>
-              <input type="text" id="rsvp-song" name="song" placeholder="Wykonawca – tytuł" aria-describedby="hint-song">
-              <p class="field-hint" id="hint-song">Ta, przy której nie zejdziecie z&nbsp;parkietu.</p>
             </div>
           </div>
 
           <div class="field">
             <label for="rsvp-phone">Telefon <span class="opt">(opcjonalnie)</span></label>
-            <input type="tel" id="rsvp-phone" name="phone" autocomplete="tel" placeholder="+48">
+            <input type="tel" id="rsvp-phone" name="phone" autocomplete="tel" placeholder="+48 600 000 000" aria-describedby="err-phone">
+            <p class="field-error" id="err-phone" role="alert" hidden>Wpiszcie poprawny numer telefonu (min. 7 cyfr) albo zostawcie pole puste.</p>
           </div>
 
           <div class="field">
@@ -531,7 +713,7 @@
             </svg>
             <figure class="polaroid" id="polaroid">
               <span class="polaroid-img">
-                <img src="assets/images/prasa.jpg" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&amp;fit=crop&amp;w=900&amp;q=75'" alt="" loading="eager" decoding="async">
+                <img src="assets/images/prasa.jpg" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&amp;fit=crop&amp;w=900&amp;q=75'" alt="" loading="lazy" decoding="async">
                 <span class="polaroid-dev"></span>
               </span>
               <figcaption>Emilia &amp; Aleksander</figcaption>
@@ -557,34 +739,34 @@
           <svg class="g-corner g-corner-br" aria-hidden="true"><use href="#i-corner"/></svg>
         </button>
         <button type="button" class="g g2" data-full="assets/images/galeria/zdjecie-1475.jpg">
-          <img src="assets/images/galeria/zdjecie-1475-m.jpg" alt="Przytuleni na śniegu, w tle ośnieżone szczyty" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-1475-m.jpg" alt="Przytuleni na śniegu, w tle ośnieżone szczyty" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g3" data-full="assets/images/galeria/zdjecie-9764.jpg">
-          <img src="assets/images/galeria/zdjecie-9764-m.jpg" alt="Selfie pod skalnym oknem w kształcie serca" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-9764-m.jpg" alt="Selfie pod skalnym oknem w kształcie serca" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g4" data-full="assets/images/galeria/zdjecie-9262.jpg">
-          <img src="assets/images/galeria/zdjecie-9262-m.jpg" alt="Selfie przed zamkiem z fontanną" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-9262-m.jpg" alt="Selfie przed zamkiem z fontanną" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g5" data-full="assets/images/galeria/zdjecie-0243.jpg">
-          <img src="assets/images/galeria/zdjecie-0243-m.jpg" alt="Selfie przy wodospadzie wśród jesiennych drzew" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-0243-m.jpg" alt="Selfie przy wodospadzie wśród jesiennych drzew" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g6" data-full="assets/images/galeria/zdjecie-9950.jpg">
-          <img src="assets/images/galeria/zdjecie-9950-m.jpg" alt="Przytuleni przed bramą azjatyckiego pałacu" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-9950-m.jpg" alt="Przytuleni przed bramą azjatyckiego pałacu" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g7" data-full="assets/images/galeria/zdjecie-6937.jpg">
-          <img src="assets/images/galeria/zdjecie-6937-m.jpg" alt="Przy zielonym maluchu z przyczepką" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-6937-m.jpg" alt="Przy zielonym maluchu z przyczepką" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g8" data-full="assets/images/galeria/zdjecie-9612.jpg">
-          <img src="assets/images/galeria/zdjecie-9612-m.jpg" alt="Nad jeziorem o zachodzie słońca" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-9612-m.jpg" alt="Nad jeziorem o zachodzie słońca" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g9" data-full="assets/images/galeria/zdjecie-2176.jpg">
-          <img src="assets/images/galeria/zdjecie-2176-m.jpg" alt="Zimowe selfie na plaży nad morzem" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-2176-m.jpg" alt="Zimowe selfie na plaży nad morzem" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g11" data-full="assets/images/galeria/zdjecie-1674.jpg">
-          <img src="assets/images/galeria/zdjecie-1674-m.jpg" alt="Toast na tarasie w górach" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-1674-m.jpg" alt="Toast na tarasie w górach" loading="lazy" fetchpriority="low" decoding="async">
         </button>
         <button type="button" class="g g12" data-full="assets/images/galeria/zdjecie-3558.jpg">
-          <img src="assets/images/galeria/zdjecie-3558-m.jpg" alt="Z kwiatami przed wydziałem uczelni" fetchpriority="low" decoding="async">
+          <img src="assets/images/galeria/zdjecie-3558-m.jpg" alt="Z kwiatami przed wydziałem uczelni" loading="lazy" fetchpriority="low" decoding="async">
         </button>
       </div>
     </section>
@@ -602,15 +784,21 @@
     <p class="foot-line">Nie możemy się doczekać, by świętować razem z&nbsp;Wami.</p>
     <nav class="foot-nav" aria-label="Stopka">
       <a href="#zaproszenie">Zaproszenie</a>
+      <a href="#plan">Plan dnia</a>
       <a href="#miejsca">Miejsca</a>
       <a href="#informacje">Informacje</a>
       <a href="#rsvp">Odpowiedź</a>
       <a href="#galeria">Galeria</a>
     </nav>
-    <!-- Generator linków dla Pary Młodej: widoczny tylko pod adresem z ?para (np. index.html?para) -->
-    <button type="button" class="foot-gen" id="gen-open" hidden>
-      <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>Generator linków dla Gości
-    </button>
+    <div class="foot-tools">
+      <button type="button" class="foot-gen foot-replay" id="intro-replay">
+        <svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Obejrzyj kopertę ponownie
+      </button>
+      <!-- Generator linków dla Pary Młodej: widoczny tylko pod adresem z ?para (np. index.html?para) -->
+      <button type="button" class="foot-gen" id="gen-open" hidden>
+        <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>Generator linków dla Gości
+      </button>
+    </div>
   </footer>
 
   <!-- Lightbox galerii -->
@@ -625,24 +813,61 @@
   <dialog class="gen" id="gen" aria-labelledby="gen-title">
     <form method="dialog" class="gen-inner">
       <h2 id="gen-title">Generator linków dla Gości</h2>
-      <p>Wpiszcie zwrot do Gościa, np. <em>Sz. P. Anna i&nbsp;Jan Kowalscy</em>. Pojawi się na kopercie, w&nbsp;zaproszeniu i&nbsp;w&nbsp;karcie odpowiedzi.</p>
-      <div class="field">
-        <label for="gen-name">Zwrot do Gościa</label>
-        <input type="text" id="gen-name" autocomplete="off" placeholder="Sz. P. Anna i Jan Kowalscy">
+      <p>Twórzcie spersonalizowane adresy (gotowe również do generowania kodów QR). Zwrot pojawi się na kopercie, w&nbsp;zaproszeniu i&nbsp;w&nbsp;karcie odpowiedzi.</p>
+
+      <div class="gen-tabs" role="tablist" aria-label="Tryb generatora">
+        <button type="button" class="gen-tab is-active" role="tab" aria-selected="true" id="gen-tab-single" aria-controls="gen-panel-single">Pojedynczy gość</button>
+        <button type="button" class="gen-tab" role="tab" aria-selected="false" id="gen-tab-batch" aria-controls="gen-panel-batch">Lista gości (wsadowo)</button>
       </div>
-      <output class="gen-out" id="gen-out" for="gen-name">Link pojawi się tutaj</output>
-      <div class="gen-actions">
-        <button type="submit" class="btn btn-line" value="close">Zamknij</button>
-        <button type="button" class="btn btn-black" id="gen-copy">Kopiuj link</button>
+
+      <div class="gen-panel" id="gen-panel-single" role="tabpanel" aria-labelledby="gen-tab-single">
+        <div class="field">
+          <label for="gen-name">Zwrot do Gościa</label>
+          <input type="text" id="gen-name" autocomplete="off" placeholder="Sz. P. Anna i Jan Kowalscy">
+        </div>
+        <output class="gen-out" id="gen-out" for="gen-name">Link pojawi się tutaj</output>
+        <div class="gen-actions">
+          <a class="btn btn-line" id="gen-preview" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg>Podgląd
+          </a>
+          <button type="button" class="btn btn-black" id="gen-copy">Kopiuj link</button>
+        </div>
+      </div>
+
+      <div class="gen-panel" id="gen-panel-batch" role="tabpanel" aria-labelledby="gen-tab-batch" hidden>
+        <div class="field">
+          <label for="gen-batch-in">Lista gości <span class="opt">(jeden zwrot w wierszu)</span></label>
+          <textarea id="gen-batch-in" rows="5" placeholder="Sz. P. Anna i Jan Kowalscy&#10;Kochana Babciu i Dziadku&#10;Kasiu i Tomku"></textarea>
+        </div>
+        <output class="gen-out gen-out-batch" id="gen-batch-out" for="gen-batch-in">Wpiszcie listę powyżej, aby wygenerować linki</output>
+        <div class="gen-actions">
+          <button type="button" class="btn btn-line" id="gen-batch-csv">
+            <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Eksportuj CSV
+          </button>
+          <button type="button" class="btn btn-black" id="gen-batch-copy">Kopiuj wszystkie</button>
+        </div>
+      </div>
+
+      <div class="gen-foot">
+        <button type="submit" class="link-action" value="close">Zamknij</button>
       </div>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/envelope.js?v=20261104c"></script>
-  <script src="js/main.js?v=20261104c"></script>
-  <script src="js/rsvp.js?v=20261104c"></script>
-  <script src="js/press.js?v=20261104c"></script>
+  <!-- Muzyka w tle (assets/audio/music.mp3) -->
+  <audio id="bg-music" src="assets/audio/music.mp3?v=20261211i" preload="auto" loop></audio>
+  <button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Włącz muzykę w tle">
+    <svg class="ico music-ico" aria-hidden="true"><use href="#i-music"/></svg>
+    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="music-label">Włącz muzykę</span>
+  </button>
+
+  <script src="js/envelope.js?v=20261211e"></script>
+  <script src="js/audio.js?v=20261211e"></script>
+  <script src="js/main.js?v=20261211b"></script>
+  <script src="js/rsvp.js?v=20261211b"></script>
+  <script src="js/press.js?v=20261211b"></script>
 </body>
 </html>

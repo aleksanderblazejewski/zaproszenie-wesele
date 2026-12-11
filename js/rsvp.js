@@ -2,7 +2,7 @@
    Karta odpowiedzi (RSVP)
    Odpowiedź zapisuje się w przeglądarce Gościa (localStorage). Do Pary
    Młodej trafia dopiero, gdy Gość wyśle podsumowanie: WhatsApp, SMS, e-mail
-   albo skopiowaną treść w dowolnej wiadomości.
+   albo skopiowaną treść w dowolnej wiadomości (do czasu wdrożenia backendu).
    ========================================================================== */
 
 (function () {
@@ -21,9 +21,13 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var nameInput = document.getElementById('rsvp-name');
   var adultsSelect = document.getElementById('rsvp-adults');
+  var childrenSelect = document.getElementById('rsvp-children');
+  var hintDiet = document.getElementById('hint-diet');
+  var phoneInput = document.getElementById('rsvp-phone');
   var attendOnly = document.getElementById('attend-only');
   var errName = document.getElementById('err-name');
   var errAttend = document.getElementById('err-attend');
+  var errPhone = document.getElementById('err-phone');
   var radios = form.querySelectorAll('input[name="attendance"]');
   var summary = document.getElementById('done-summary');
   var doneTitle = document.getElementById('done-title');
@@ -35,15 +39,16 @@
   var sendCopy = document.getElementById('send-copy');
   var fallback = document.getElementById('done-fallback');
   var summaryLabel = document.getElementById('done-summary-label');
+  var navRsvp = document.getElementById('nav-rsvp');
 
   var LEAD_PRE = doneLead.innerHTML;
   // bez kanałów kopiowanie jest jedyną drogą: jedno zdanie zamiast leadu i notatki
-  var LEAD_PRE_COPY = '<strong>Ostatni krok:</strong> skopiujcie treść i wyślijcie ją Emilii lub Aleksandrowi w dowolnej wiadomości. Dopiero wtedy do nas dotrze.';
+  var LEAD_PRE_COPY = '<strong>Ostatni krok:</strong> skopiujcie treść i\u00A0wyślijcie ją Emilii lub Aleksandrowi w\u00A0dowolnej wiadomości. Dopiero wtedy do\u00A0nas dotrze.';
   var COPY_LABEL = 'Kopiuj treść odpowiedzi';
   var COPY_AGAIN = 'Skopiuj ponownie';
   var LEAD_SENT = 'Jeśli wiadomość nie wyszła, wyślijcie ją ponownie.';
   // skopiowanie to jeszcze nie wysłanie: osobny, uczciwy stan
-  var LEAD_COPIED = '<strong>Ostatni krok:</strong> wklejcie ją teraz w wiadomości do Emilii lub Aleksandra. Dopiero wtedy do\u00A0nas dotrze.';
+  var LEAD_COPIED = '<strong>Ostatni krok:</strong> wklejcie ją teraz w\u00A0wiadomości do Emilii lub Aleksandra. Dopiero wtedy do\u00A0nas dotrze.';
   var current = null;
 
   // z formy grzecznościowej na kopercie zostawiamy same imiona
@@ -75,6 +80,17 @@
   sendCopy.classList.toggle('btn-black', !anyChannel);
   sendCopy.classList.toggle('btn-line', anyChannel);
 
+  function syncNavStatus(saved) {
+    if (!navRsvp) return;
+    var answered = !!(saved && saved.attendance);
+    navRsvp.classList.toggle('is-answered', answered);
+    if (answered) {
+      navRsvp.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Twoja odpowiedź</span>';
+    } else {
+      navRsvp.textContent = 'Potwierdź obecność';
+    }
+  }
+
   /* --- formularz ------------------------------------------------------------ */
 
   function attendance() {
@@ -82,15 +98,33 @@
     return r ? r.value : null;
   }
 
-  function syncAttend() {
-    attendOnly.hidden = attendance() !== 'yes';
+  function syncDietHint() {
+    if (!hintDiet) return;
+    var total = Number(adultsSelect ? adultsSelect.value : 1) + Number(childrenSelect ? childrenSelect.value : 0);
+    hintDiet.hidden = total <= 1;
   }
+
+  function syncAttend() {
+    var open = attendance() === 'yes';
+    attendOnly.classList.toggle('is-open', open);
+    attendOnly.setAttribute('aria-hidden', String(!open));
+    attendOnly.inert = !open;
+    if (open) syncDietHint();
+  }
+
   function setAttendInvalid(bad) {
     radios.forEach(function (r) {
       if (bad) r.setAttribute('aria-invalid', 'true');
       else r.removeAttribute('aria-invalid');
     });
   }
+
+  function isPhoneValid(val) {
+    if (!val) return true;
+    var digits = val.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
   radios.forEach(function (r) {
     r.addEventListener('change', function () {
       errAttend.hidden = true;
@@ -98,22 +132,36 @@
       syncAttend();
     });
   });
+  if (adultsSelect) adultsSelect.addEventListener('change', syncDietHint);
+  if (childrenSelect) childrenSelect.addEventListener('change', syncDietHint);
+
   nameInput.addEventListener('input', function () {
     if (nameInput.value.trim()) {
       errName.hidden = true;
       nameInput.removeAttribute('aria-invalid');
     }
   });
+  if (phoneInput && errPhone) {
+    phoneInput.addEventListener('input', function () {
+      if (isPhoneValid(phoneInput.value.trim())) {
+        errPhone.hidden = true;
+        phoneInput.removeAttribute('aria-invalid');
+      }
+    });
+  }
   syncAttend();
+  syncDietHint();
 
   function collect() {
     var f = new FormData(form);
     return {
+      guestParam: window.weddingGuest || null,
       name: (f.get('name') || '').trim(),
       attendance: attendance(),
-      adults: f.get('adults'),
-      children: f.get('children'),
-      diet: f.get('diet'),
+      adults: f.get('adults') || '1',
+      children: f.get('children') || '0',
+      diet: f.get('diet') || 'Standardowe',
+      stay: (f.get('stay') || '').trim(),
       song: (f.get('song') || '').trim(),
       phone: (f.get('phone') || '').trim(),
       notes: (f.get('notes') || '').trim()
@@ -125,9 +173,10 @@
     var list = [['Gość', d.name], ['Odpowiedź', yes ? 'Z radością przybędziemy' : 'Niestety, nie możemy przybyć']];
     if (yes) {
       var people = d.adults + ' dorosł' + (d.adults === '1' ? 'a osoba' : (Number(d.adults) < 5 ? 'e osoby' : 'ych osób'));
-      if (d.children !== '0') people += ', dzieci: ' + d.children;
+      if (d.children && d.children !== '0') people += ', dzieci: ' + d.children;
       list.push(['Osoby', people]);
       list.push(['Menu', d.diet]);
+      if (d.stay) list.push(['Nocleg / transport', d.stay]);
       if (d.song) list.push(['Piosenka', d.song]);
     }
     if (d.phone) list.push(['Telefon', d.phone]);
@@ -143,6 +192,8 @@
 
   function save(d) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (err) { /* tryb prywatny */ }
+    syncNavStatus(d);
+    document.dispatchEvent(new CustomEvent('rsvp:updated', { detail: d }));
   }
 
   // stan nagłówka: "returning" = powrót z zapisaną, jeszcze niewysłaną odpowiedzią
@@ -152,7 +203,7 @@
       doneTitle.textContent = 'Treść skopiowana';
       doneLead.innerHTML = LEAD_COPIED;
     } else if (d.sentVia) {
-      doneTitle.textContent = yes ? 'Dziękujemy, do zobaczenia!' : 'Dziękujemy za odpowiedź';
+      doneTitle.textContent = yes ? 'Dziękujemy, do\u00A0zobaczenia!' : 'Dziękujemy za odpowiedź';
       doneLead.textContent = LEAD_SENT;
     } else {
       doneTitle.textContent = returning ? 'Wasza odpowiedź czeka na wysłanie' : 'Prawie gotowe';
@@ -228,18 +279,19 @@
         fallback.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
         var fine = window.matchMedia('(pointer: fine)').matches;
         if (window.weddingToast) window.weddingToast(fine
-          ? 'Zaznaczyliśmy treść poniżej. Skopiujcie ją skrótem Ctrl+C (na Macu ⌘C).'
-          : 'Zaznaczyliśmy treść poniżej. Przytrzymajcie ją palcem i wybierzcie „Kopiuj”.');
+          ? 'Zaznaczyliśmy treść poniżej. Skopiujcie ją skrótem Ctrl+C (na\u00A0Macu ⌘C).'
+          : 'Zaznaczyliśmy treść poniżej. Przytrzymajcie ją palcem i\u00A0wybierzcie „Kopiuj”.');
       });
   });
 
   function fill(d) {
-    ['name', 'adults', 'children', 'diet', 'song', 'phone', 'notes'].forEach(function (k) {
+    ['name', 'adults', 'children', 'diet', 'stay', 'song', 'phone', 'notes'].forEach(function (k) {
       if (form.elements[k] && d[k] != null) form.elements[k].value = d[k];
     });
     var r = form.querySelector('input[name="attendance"][value="' + d.attendance + '"]');
     if (r) r.checked = true;
     syncAttend();
+    syncDietHint();
   }
 
   form.addEventListener('submit', function (e) {
@@ -256,6 +308,11 @@
       errAttend.hidden = false;
       setAttendInvalid(true);
       firstBad = firstBad || radios[0];
+    }
+    if (!isPhoneValid(d.phone) && phoneInput && errPhone) {
+      errPhone.hidden = false;
+      phoneInput.setAttribute('aria-invalid', 'true');
+      firstBad = firstBad || phoneInput;
     }
     if (firstBad) { firstBad.focus(); return; }
 
@@ -278,6 +335,7 @@
     if (saved && saved.name && saved.attendance) {
       fill(saved);
       render(saved, true);
+      syncNavStatus(saved);
     }
   } catch (err) { /* brak dostępu do pamięci */ }
 })();

@@ -1,32 +1,136 @@
 /* ==========================================================================
    Koperta (intro)
-   Kolejność: strona adresowa → obrót → odklejenie pieczęci → otwarcie klapy
-   → karta wysuwa się z kieszeni → karta kładzie się na kopercie → wygaszenie.
-   Fazy ustawia js/envelope.js klasami na #intro.
+   Kolejność: stół w ciepłym świetle → strona adresowa ze znaczkiem → obrót 3D
+   → organiczna pieczęć lakowa (klikalna lub auto) → otwarcie klapy z podszewką
+   → wysunięcie karty z naturalnym przechyłem → osiadanie na kopercie z błyskiem
+   → dwuetapowe, czyste przejście (najpierw znika koperta, potem karta i kurtyna).
    ========================================================================== */
 
 .intro {
+  --w: min(86vw, 540px, 58svh);
+  --h: calc(var(--w) * 0.68);
   position: fixed;
   inset: 0;
   z-index: 100;
   display: none;
   place-items: center;
   overflow: hidden;
-  transition: opacity 1.1s var(--ease), filter 1.1s var(--ease);
+  outline: none;
 }
+.intro:focus { outline: none; }
 .js .intro { display: grid; }
 .intro.is-done { display: none; }
+
+/* --- Atmosfera stołu: papier, ukośne światło, cienie gałązek, złoty pyłek --- */
 
 .intro-table {
   position: absolute;
   inset: 0;
   background:
     var(--paper-noise) center / 180px,
-    radial-gradient(120% 90% at 50% 38%, #FFFFFF 0%, #F7F6F3 55%, #EDEBE6 100%);
+    radial-gradient(115% 88% at 50% 40%, #FFFFFF 0%, #F7F5F0 54%, #EAE6DE 100%);
   background-blend-mode: soft-light, normal;
+  transition: opacity 0.85s var(--ease);
+}
+.intro.is-curtain .intro-table { opacity: 0; }
+
+/* Delikatny, ukośny promień ciepłego światła słonecznego na blacie */
+.intro-light {
+  position: absolute;
+  inset: -25%;
+  background: linear-gradient(
+    118deg,
+    transparent 26%,
+    rgba(255, 250, 238, 0.55) 42%,
+    rgba(244, 232, 206, 0.24) 50%,
+    rgba(255, 250, 238, 0.42) 58%,
+    transparent 74%
+  );
+  transform: translateX(-4%) rotate(-4deg);
+  animation: sun-drift 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes sun-drift {
+  from { transform: translateX(-5%) rotate(-4deg); opacity: 0.72; }
+  to   { transform: translateX(5%) rotate(-2deg); opacity: 1; }
 }
 
-.intro.is-out { opacity: 0; filter: blur(6px); pointer-events: none; }
+/* Miękkie, rozproszone cienie suszonych pampasów w narożnikach stołu */
+.intro-flora {
+  position: absolute;
+  fill: none;
+  stroke: rgba(112, 95, 68, 0.13);
+  color: rgba(112, 95, 68, 0.13);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: blur(2.6px);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition: opacity 1.8s var(--ease);
+}
+.intro.p-show .intro-flora { opacity: 1; }
+.intro-flora-tl {
+  top: -36px;
+  left: -34px;
+  width: clamp(160px, 24vw, 310px);
+  height: auto;
+  transform: rotate(138deg);
+  animation: flora-sway-tl 9s ease-in-out infinite alternate;
+}
+.intro-flora-br {
+  right: -28px;
+  bottom: -44px;
+  width: clamp(150px, 22vw, 290px);
+  height: auto;
+  transform: rotate(-28deg) scaleX(-1);
+  animation: flora-sway-br 11s ease-in-out infinite alternate;
+}
+@keyframes flora-sway-tl {
+  from { transform: rotate(136deg) translateY(0); }
+  to   { transform: rotate(141deg) translateY(6px); }
+}
+@keyframes flora-sway-br {
+  from { transform: rotate(-27deg) scaleX(-1) translateY(0); }
+  to   { transform: rotate(-31deg) scaleX(-1) translateY(-6px); }
+}
+
+/* Ledwo widoczne drobinki złotego pyłku unoszące się w świetle */
+.intro-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s var(--ease) 0.4s;
+}
+.intro.p-show .intro-motes { opacity: 1; }
+.intro.is-out .intro-motes { opacity: 0; transition-duration: 0.45s; transition-delay: 0s; }
+.intro-motes span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 184, 126, 0.85) 0%, rgba(176, 141, 87, 0) 72%);
+  animation: mote-float var(--dur, 11s) ease-in-out var(--del, 0s) infinite alternate;
+}
+.intro-motes span:nth-child(1) { left: 16%; top: 24%; width: 4px; height: 4px; --dur: 10s; --del: -2s; }
+.intro-motes span:nth-child(2) { left: 28%; top: 72%; width: 3px; height: 3px; --dur: 12s; --del: -5s; }
+.intro-motes span:nth-child(3) { left: 42%; top: 18%; width: 3.5px; height: 3.5px; --dur: 9.5s; --del: -1s; }
+.intro-motes span:nth-child(4) { left: 64%; top: 22%; width: 4px; height: 4px; --dur: 13s; --del: -4s; }
+.intro-motes span:nth-child(5) { left: 78%; top: 38%; width: 3px; height: 3px; --dur: 11s; --del: -7s; }
+.intro-motes span:nth-child(6) { left: 82%; top: 74%; width: 4px; height: 4px; --dur: 10.5s; --del: -3s; }
+.intro-motes span:nth-child(7) { left: 22%; top: 48%; width: 2.5px; height: 2.5px; --dur: 14s; --del: -6s; }
+.intro-motes span:nth-child(8) { left: 58%; top: 82%; width: 3.5px; height: 3.5px; --dur: 11.5s; --del: -2.5s; }
+@keyframes mote-float {
+  0%   { transform: translate(0, 0) scale(0.85); opacity: 0.25; }
+  50%  { opacity: 0.7; }
+  100% { transform: translate(18px, -28px) scale(1.25); opacity: 0.3; }
+}
+
+.intro.is-out { pointer-events: none; }
+
+/* --- Przycisk Pomiń i wskazówka ------------------------------------------- */
 
 .intro-skip {
   position: absolute;
@@ -34,53 +138,147 @@
   bottom: calc(18px + env(safe-area-inset-bottom));
   min-height: 44px;
   padding: 10px 16px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-2);
   border: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.7);
-  transition: color 0.5s var(--ease), border-color 0.5s var(--ease);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 4;
+  transition: color 0.5s var(--ease), border-color 0.5s var(--ease), background-color 0.5s var(--ease), opacity 0.35s var(--ease);
 }
-.intro-skip:hover { color: var(--gold-ink); border-color: var(--gold); }
+.intro-skip:hover { color: var(--gold-ink); border-color: var(--gold); background: rgba(255, 255, 255, 0.94); }
+.intro.p-front .intro-skip { opacity: 0; pointer-events: none; }
+.intro.is-out .intro-skip { opacity: 0; pointer-events: none; }
 
-/* --- Scena ------------------------------------------------------------------------------- */
+/* Przycisk "Dalej" bezpośrednio pod kopertą w fazie p-front */
+.intro-next {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--h) * 0.64);
+  transform: translate(-50%, 14px);
+  min-width: 230px;
+  min-height: 58px;
+  padding: 16px 42px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  background: var(--ink);
+  color: var(--on-black);
+  border: 1px solid var(--gold);
+  box-shadow:
+    0 14px 32px -12px rgba(23, 22, 20, 0.38),
+    0 0 0 0 rgba(176, 141, 87, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+  transition:
+    opacity 0.85s var(--ease) 0.65s,
+    transform 0.85s var(--ease) 0.65s,
+    background-color 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    color 0.45s var(--ease);
+}
+.intro-next .ico {
+  width: 18px;
+  height: 18px;
+  color: var(--gold-on-black);
+  transition: transform 0.45s var(--ease);
+}
+@media (hover: hover) {
+  .intro-next:hover {
+    background: var(--black);
+    border-color: var(--gold-on-black);
+    color: var(--gold-hi);
+  }
+  .intro-next:hover .ico { transform: translateX(4px); }
+}
+.intro.p-front .intro-next {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  animation: next-breathe 2.6s ease-in-out 1.6s infinite;
+}
+.intro.p-front .intro-next:active {
+  transform: translate(-50%, 1px);
+}
+@keyframes next-breathe {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px -12px rgba(23, 22, 20, 0.38),
+      0 0 0 0 rgba(176, 141, 87, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px -12px rgba(23, 22, 20, 0.42),
+      0 0 0 8px rgba(176, 141, 87, 0);
+  }
+}
+.intro.is-out .intro-next {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+  transition-duration: 0.3s;
+}
+
+/* --- Scena z subtelnym oddechem kamery ------------------------------------ */
 
 .env-scene {
-  --w: min(86vw, 540px, 68svh);
-  --h: calc(var(--w) * 0.68);
   position: relative;
   width: var(--w);
   height: var(--h);
   container-type: inline-size;
   perspective: 1800px;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(22px) scale(0.94);
+  z-index: 2;
   transition:
-    opacity 1.2s var(--ease),
-    transform 2.6s var(--ease-paper);
+    opacity 1.25s var(--ease),
+    transform 1.6s var(--ease-paper);
 }
-.intro.p-show .env-scene { opacity: 1; transform: none; }
+.intro.p-show .env-scene { opacity: 1; transform: scale(0.985); }
+.intro.p-open .env-scene {
+  transform: translateY(calc(var(--h) * 0.08)) scale(1);
+  transition-duration: 1.2s, 1.35s;
+}
 /* podczas wysuwania koperta delikatnie zjeżdża, żeby kompozycja została w środku */
-.intro.p-rise .env-scene { transform: translateY(calc(var(--h) * 0.34)); }
-.intro.p-front .env-scene { transform: translateY(calc(var(--h) * 0.16)); }
+.intro.p-rise .env-scene {
+  transform: translateY(calc(var(--h) * 0.34)) scale(1.015);
+  transition-duration: 1.2s, 2.35s;
+}
+/* lekko wyżej, żeby pod kopertą było naturalne miejsce na przycisk "Dalej" */
+.intro.p-front .env-scene {
+  transform: translateY(calc(var(--h) * 0.06)) scale(1.035);
+  transition-duration: 1.2s, 1.45s;
+}
+/* wczesne pominięcie (przed p-front): czysto wygasza całą scenę zanim odsłoni się strona */
+.intro.is-out:not(.p-front) .env-scene {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.38s var(--ease), transform 0.42s var(--ease);
+}
 
 .env-shadow {
   position: absolute;
   left: 4%; right: 4%;
-  bottom: -5%;
+  bottom: -5.5%;
   height: 22%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(40, 34, 24, 0.22), transparent 70%);
-  filter: blur(6px);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(40, 34, 24, 0.24), transparent 70%);
+  filter: blur(8px);
   z-index: -1;
+  transition: opacity 0.45s var(--ease), transform 1.2s var(--ease);
 }
+.intro.p-flip .env-shadow { transform: scaleX(0.9); opacity: 0.72; }
+.intro.p-flat .env-shadow { transform: none; opacity: 1; }
 
 .env {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 1.25s cubic-bezier(0.55, 0.05, 0.25, 1);
+  transition: transform 1.3s cubic-bezier(0.55, 0.05, 0.25, 1);
 }
 .intro.p-flip .env { transform: rotateY(180deg); }
 
@@ -91,13 +289,14 @@
           backface-visibility: hidden;
 }
 
-/* --- Papier koperty ------------------------------------------------------------------------ */
+/* --- Papier koperty ------------------------------------------------------- */
 
 .env-address,
 .env-inside,
 .env-side::before,
 .env-bottom::before,
-.env-flap-out::before {
+.env-flap-out::before,
+.env-flap-in::before {
   background:
     var(--paper-laid) center / 200px,
     var(--paper-noise) center / 140px,
@@ -105,18 +304,19 @@
   background-blend-mode: multiply, soft-light, normal;
 }
 
-/* Strona adresowa */
+/* Strona adresowa ze znaczkiem i stemplem */
 .env-address {
   --env-paper: #FEFEFD;
   box-shadow:
+    inset 0 0 0 1px rgba(176, 141, 87, 0.16),
     0 1px 1px rgba(23, 22, 20, 0.06),
-    0 18px 40px -18px rgba(23, 22, 20, 0.3);
+    0 20px 44px -18px rgba(23, 22, 20, 0.3);
 }
 .env-address::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 40%, rgba(120, 110, 90, 0.05));
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 42%, rgba(120, 110, 90, 0.06));
   pointer-events: none;
 }
 .env-return {
@@ -138,14 +338,45 @@
   text-transform: none;
   color: var(--ink);
 }
+
+/* Znaczek okolicznościowy i stempel pocztowy */
+.env-postage {
+  position: absolute;
+  top: 5.5cqw;
+  right: 5.8cqw;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.env-stamp {
+  width: 12.8cqw;
+  height: auto;
+  display: block;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1.6px rgba(40, 34, 24, 0.16));
+}
+.env-postmark {
+  width: 22cqw;
+  height: auto;
+  display: block;
+  margin-right: -6.5cqw;
+  margin-top: 1.4cqw;
+  color: rgba(145, 114, 62, 0.48);
+  transform: rotate(-10deg);
+  position: relative;
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+
 .env-to {
   position: absolute;
-  left: 22%;
-  right: 10%;
+  left: 18%;
+  right: 12%;
   top: 50%;
   display: grid;
   justify-items: start;
-  gap: 2.4cqw;
+  gap: 2.3cqw;
 }
 .env-to-name {
   font-family: var(--serif);
@@ -156,11 +387,14 @@
   text-wrap: balance;
 }
 .env-to-rule {
-  width: 62%;
+  width: 58%;
   height: 1px;
-  background: var(--gold);
-  opacity: 0.8;
+  background: linear-gradient(90deg, var(--gold), rgba(176, 141, 87, 0.25));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 1.25s var(--ease) 0.35s;
 }
+.intro.p-show .env-to-rule { transform: scaleX(1); }
 
 /* Strona z klapą: odwrócona o 180°, po obrocie spłaszczana przez .p-flat */
 .env-rig {
@@ -171,31 +405,36 @@
 .intro.p-flat .env-address { display: none; }
 .intro.p-flat .env-rig { transform: none; }
 
-/* Wnętrze z czarną, złoconą wyściółką */
+/* Wnętrze koperty: biała bawełniana krawędź + wklejona czarna, złocona wyściółka */
 .env-inside {
   position: absolute;
   inset: 0;
-  --env-paper: #151412;
+  --env-paper: #FAF9F6;
   z-index: 1;
   overflow: hidden;
   box-shadow: 0 18px 40px -18px rgba(23, 22, 20, 0.3);
+  transition: opacity 0.38s var(--ease);
 }
 .env-inside::before {
   content: "";
   position: absolute;
-  inset: 3.2cqw 3.2cqw 0;
+  inset: 0 4.6% 0;
+  opacity: 0;
   background:
     /* podszewka we wzór kaszmirski (paisley), złoto na czerni */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='rgb(212,188,138)' stroke-opacity='.42' stroke-width='2.4'%3E%3Cg transform='translate(16 18) rotate(-18) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Cg transform='translate(48 50) rotate(162) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Ccircle cx='48' cy='14' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3Ccircle cx='16' cy='48' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3C/svg%3E") center / 12cqw;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='rgb(212,188,138)' stroke-opacity='.42' stroke-width='2.4'%3E%3Cg transform='translate(16 18) rotate(-18) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Cg transform='translate(48 50) rotate(162) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Ccircle cx='48' cy='14' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3Ccircle cx='16' cy='48' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3C/svg%3E") center top / 12cqw,
+    #151412;
 }
+/* podszewka włącza się dokładnie w chwili otwierania klapy: zero prześwitu przy zamkniętej kopercie i zero białej szpary na zgięciu */
+.intro.p-open .env-inside::before { opacity: 1; }
 .env-inside::after {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 3cqw 4cqw -2cqw rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 3cqw 4cqw -2cqw rgba(0, 0, 0, 0.55);
 }
 
-/* --- Karta w kopercie ------------------------------------------------------------------------- */
+/* --- Karta w kopercie ----------------------------------------------------- */
 
 .env-card {
   position: absolute;
@@ -204,22 +443,25 @@
   top: 6%;
   height: 88%;
   z-index: 2;
+  overflow: hidden;
   background:
     var(--paper-laid) center / 200px,
     var(--paper-noise) center / 140px,
     #FFFFFF;
   background-blend-mode: multiply, soft-light, normal;
   box-shadow: 0 0 0 rgba(23, 22, 20, 0);
+  transform-origin: 50% 60%;
   transition:
-    transform 2.6s cubic-bezier(0.5, 0.02, 0.22, 1),
-    box-shadow 2.6s var(--ease);
-  will-change: transform;
+    transform 2.35s cubic-bezier(0.42, 0.04, 0.2, 1),
+    box-shadow 2.35s var(--ease),
+    opacity 0.55s var(--ease);
+  will-change: transform, opacity;
 }
 .env-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   background: var(--foil) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -230,9 +472,33 @@
   content: "";
   position: absolute;
   inset: 2.2cqw;
-  border: 1px solid rgba(176, 141, 87, 0.5);
+  border: 1px solid rgba(176, 141, 87, 0.54);
   pointer-events: none;
 }
+/* Subtelny połysk światła przesuwający się po karcie po jej wyjęciu */
+.env-card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(235, 220, 184, 0.32) 46%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(235, 220, 184, 0.24) 54%,
+    transparent 72%
+  );
+  transform: translateX(-135%);
+  pointer-events: none;
+  z-index: 2;
+}
+.intro.p-front .env-card-sheen {
+  animation: foil-sheen 1.8s var(--ease) 0.35s 1 both;
+}
+@keyframes foil-sheen {
+  from { transform: translateX(-135%); }
+  to   { transform: translateX(135%); }
+}
+
 .env-card-inner {
   position: absolute;
   inset: 0;
@@ -243,7 +509,6 @@
   padding: 5cqw;
 }
 .env-card .mono { font-size: 6.4cqw; }
-/* kolejność jak w zaproszeniu: zwrot do Gościa, imiona, "mają zaszczyt zaprosić Was…", data */
 .env-card-lead {
   margin-top: 2.2cqw;
   max-width: 70cqw;
@@ -267,7 +532,7 @@
 .env-card-names {
   margin-top: 1.8cqw;
   font-family: var(--serif);
-  font-size: 7cqw; /* „Emilia & Aleksander” mieści się w ramce karty z zapasem */
+  font-size: 7cqw;
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -284,42 +549,62 @@
   color: var(--ink-2);
 }
 .env-card-city::before { content: "\00B7"; margin: 0 0.5em; }
-/* wąska koperta: miasto w drugim wierszu, bez wiszącej kropki */
 @container (max-width: 300px) {
   .env-card-city { display: block; }
   .env-card-city::before { display: none; }
   .env-card-inner { padding: 3.5cqw 4cqw; }
-  /* niższa karta: ciaśniejsze odstępy, żeby treść nie dotykała drukowanej ramki */
   .env-card-guest { margin-top: 1.4cqw; }
   .env-card-names { margin-top: 1.2cqw; }
   .env-card-lead { margin-top: 1.6cqw; line-height: 1.25; }
   .env-card-date { margin-top: 2cqw; padding-top: 1.4cqw; line-height: 1.25; }
 }
 
-/* wysuwanie z kieszeni (karta chowa się za przednią kieszenią) */
+/* wysuwanie z kieszeni z naturalnym przechyłem "jak w dłoni" */
 .intro.p-rise .env-card {
-  transform: translateY(calc(var(--h) * -0.97));
-  box-shadow: 0 -2px 18px -6px rgba(23, 22, 20, 0.18);
+  transform: translateY(calc(var(--h) * -0.94)) rotate(-1.9deg);
+  box-shadow: 0 -2px 22px -6px rgba(23, 22, 20, 0.22);
 }
-/* karta przechodzi przed kopertę i opada na nią */
+/* karta przechodzi przed kopertę, prostuje się i miękko osiada z głębokim cieniem */
 .intro.p-front .env-card {
   z-index: 6;
-  transform: translateY(calc(var(--h) * -0.3)) scale(1.1);
+  cursor: pointer;
+  transform: translateY(calc(var(--h) * -0.28)) rotate(0deg) scale(1.09);
   box-shadow:
-    0 2px 3px rgba(23, 22, 20, 0.06),
-    0 30px 50px -20px rgba(23, 22, 20, 0.32);
+    0 2px 4px rgba(23, 22, 20, 0.08),
+    0 18px 34px -14px rgba(23, 22, 20, 0.22),
+    0 36px 64px -22px rgba(23, 22, 20, 0.34);
   transition:
-    transform 1.5s cubic-bezier(0.3, 0.1, 0.2, 1),
-    box-shadow 1.5s var(--ease);
+    transform 1.45s cubic-bezier(0.28, 0.08, 0.2, 1),
+    box-shadow 1.45s var(--ease),
+    opacity 0.58s var(--ease);
 }
 
-/* --- Przednia kieszeń (trzy zakładki) ---------------------------------------------------------- */
+/* --- Dwuetapowe, bezduchowe wyjście (is-out → is-curtain) ----------------- */
+/* Krok 1: koperta w tle (razem z czarną klapą) znika szybko w 0.38s */
+.intro.is-out.p-front .env-inside,
+.intro.is-out.p-front .env-pocket,
+.intro.is-out.p-front .env-flap,
+.intro.is-out.p-front .env-shadow {
+  opacity: 0;
+  transition: opacity 0.38s var(--ease);
+}
+/* Krok 2: biała karta unosi się lekko i rozpływa czysto w światło zanim wejdzie Hero */
+.intro.is-out.p-front .env-card {
+  opacity: 0;
+  transform: translateY(calc(var(--h) * -0.35)) scale(1.13);
+  transition:
+    opacity 0.58s var(--ease) 0.14s,
+    transform 0.72s var(--ease) 0.08s;
+}
+
+/* --- Przednia kieszeń (trzy zakładki) ------------------------------------- */
 
 .env-pocket {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  transition: opacity 0.38s var(--ease);
 }
 .env-side,
 .env-bottom {
@@ -348,7 +633,7 @@
   background: linear-gradient(to top, rgba(255, 255, 255, 0.6), rgba(120, 110, 90, 0.05));
 }
 
-/* --- Klapa ------------------------------------------------------------------------------------- */
+/* --- Klapa z białym marginesem papieru wokół podszewki -------------------- */
 
 .env-flap {
   position: absolute;
@@ -359,9 +644,11 @@
   z-index: 5;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
-  transition: transform 1.3s cubic-bezier(0.55, 0.1, 0.25, 1);
+  transition: transform 1.35s cubic-bezier(0.52, 0.08, 0.22, 1), opacity 0.38s var(--ease);
 }
-.intro.p-open .env-flap { transform: rotateX(180deg); }
+/* delikatne "drgnięcie" klapy w chwili odklejania pieczęci */
+.intro.p-peel .env-flap { transform: rotateX(8deg); transition-duration: 0.65s, 0.38s; }
+.intro.p-open .env-flap { transform: rotateX(180deg); transition-duration: 1.35s, 0.38s; }
 .intro.p-flap-back .env-flap { z-index: 1; }
 
 .env-flap-out,
@@ -372,86 +659,118 @@
           backface-visibility: hidden;
 }
 .env-flap-out { --env-paper: #FFFFFF; filter: drop-shadow(0 1.5px 1.6px rgba(40, 34, 24, 0.16)); }
-.env-flap-out::before,
-.env-flap-in::before {
+.env-flap-out::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px 0 0;
   clip-path: polygon(0 0, 100% 0, 100% 2%, 55% 95%, 50% 100%, 45% 95%, 0 2%);
 }
 .env-flap-out::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px 0 0;
   clip-path: polygon(0 0, 100% 0, 100% 2%, 55% 95%, 50% 100%, 45% 95%, 0 2%);
   background: linear-gradient(to bottom, rgba(120, 110, 90, 0.06), rgba(255, 255, 255, 0) 60%);
-  transition: background-color 0.65s ease-in;
+  transition: background-color 0.68s ease-in;
 }
 /* zgięcie: klapa ciemnieje, gdy staje pod kątem do światła */
 .intro.p-open .env-flap-out::after { background-color: rgba(40, 34, 24, 0.22); }
-.env-flap-in { transform: rotateX(180deg); }
-/* wewnętrzna strona tej samej klapy: kształt odbity w pionie, żeby po
-   otwarciu podstawa została na zgięciu, a czubek wskazywał do góry */
+
+.env-flap-in {
+  transform: rotateX(180deg);
+  --env-paper: #FAF9F6;
+}
+/* biała papierowa baza klapy z zewnątrz (nie wybiega poza czarną podszewkę na zgięciu) */
 .env-flap-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   clip-path: polygon(0 100%, 100% 100%, 100% 98%, 55% 5%, 50% 0, 45% 5%, 0 98%);
 }
-.env-flap-in::before {
+/* wklejona czarna, złocona wyściółka z 4.6% białym marginesem i 2px zakładką na zgięciu */
+.env-flap-in::after {
+  content: "";
+  position: absolute;
+  inset: 6% 4.6% -2px;
+  clip-path: polygon(0 100%, 100% 100%, 100% 98%, 55% 5%, 50% 0, 45% 5%, 0 98%);
   background:
-    /* ta sama podszewka w kaszmir co wnętrze koperty */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='rgb(212,188,138)' stroke-opacity='.42' stroke-width='2.4'%3E%3Cg transform='translate(16 18) rotate(-18) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Cg transform='translate(48 50) rotate(162) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Ccircle cx='48' cy='14' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3Ccircle cx='16' cy='48' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3C/svg%3E") center / 12cqw,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='rgb(212,188,138)' stroke-opacity='.44' stroke-width='2.4'%3E%3Cg transform='translate(16 18) rotate(-18) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Cg transform='translate(48 50) rotate(162) scale(0.24) translate(-30 -52)'%3E%3Cpath d='M48 8C53 22 57 40 57 62C57 83 44 97 28 97C12 97 3 85 3 70C3 52 18 42 30 36C40 31 46 22 48 8Z'/%3E%3Cpath d='M46 24C49 37 50 50 50 64C50 79 41 89 28 89C17 89 11 81 11 70C11 57 22 50 32 45C39 41 43 34 46 24Z'/%3E%3Ccircle cx='30' cy='69' r='6'/%3E%3C/g%3E%3Ccircle cx='48' cy='14' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3Ccircle cx='16' cy='48' r='1.2' fill='rgb(212,188,138)' fill-opacity='.5' stroke='none'/%3E%3C/svg%3E") center calc(100% - 2px) / 12cqw,
     #151412;
 }
 
-/* Pieczęć: złota folia z wytłoczonym monogramem */
+/* --- Organiczna pieczęć lakowa 3D ----------------------------------------- */
+
 .env-seal {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 13cqw;
-  height: 13cqw;
-  margin-left: -6.5cqw;
-  margin-bottom: -5.5cqw;
+  width: 15.6cqw;
+  height: 15.6cqw;
+  margin-left: -7.8cqw;
+  margin-bottom: -6.8cqw;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  /* matowa złota naklejka z monogramem drukowanym jasną farbą */
-  background: radial-gradient(circle at 40% 35%, #C6A673 0%, #B08D57 60%, #A3824E 100%);
-  box-shadow:
-    0 1px 1px rgba(60, 45, 20, 0.22),
-    0 3px 8px -3px rgba(60, 45, 20, 0.28);
   transform-origin: 50% 50%;
-  transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+  transition: transform 0.75s var(--ease), filter 0.75s var(--ease);
+  filter: drop-shadow(0 3px 6px rgba(56, 40, 16, 0.34));
 }
-.env-seal::after {
+.intro.p-flat:not(.p-peel) .env-seal {
+  cursor: pointer;
+  animation: seal-breathe 1.6s ease-in-out infinite;
+}
+@keyframes seal-breathe {
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(56, 40, 16, 0.34)) drop-shadow(0 0 0 rgba(212, 184, 126, 0)); }
+  50%      { filter: drop-shadow(0 4px 8px rgba(56, 40, 16, 0.36)) drop-shadow(0 0 12px rgba(212, 184, 126, 0.55)); }
+}
+.env-seal-wax {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* refleks światła na pieczęci przed jej odklejeniem */
+.env-seal::before {
   content: "";
   position: absolute;
-  inset: 9%;
+  inset: 10%;
   border-radius: 50%;
-  border: 1px solid rgba(251, 246, 234, 0.55);
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 250, 236, 0.65) 50%, transparent 78%);
+  transform: translateX(-145%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
 }
-.env-seal span {
+.intro.p-peel .env-seal::before {
+  opacity: 1;
+  animation: seal-glint 0.75s var(--ease) 1 both;
+}
+@keyframes seal-glint {
+  0%   { transform: translateX(-145%); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translateX(145%); opacity: 0; }
+}
+.env-seal-mono {
+  position: relative;
+  z-index: 1;
   font-family: var(--serif);
-  font-size: 3.8cqw;
+  font-size: 3.9cqw;
   line-height: 1;
-  color: #FBF6EA;
-  letter-spacing: 0.02em;
+  color: #FCF6E8;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 1px 1px rgba(78, 56, 22, 0.55),
+    0 -0.5px 0 rgba(255, 248, 228, 0.45);
 }
-.env-seal i { font-size: 0.7em; }
-/* odklejenie pieczęci tuż przed otwarciem */
-.intro.p-peel .env-seal {
-  transform: translateY(-0.6cqw) rotate(-6deg) scale(1.04);
-  box-shadow:
-    0 2px 2px rgba(60, 45, 20, 0.2),
-    0 10px 14px -4px rgba(60, 45, 20, 0.3),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
+.env-seal-mono i { font-size: 0.72em; }
 
-/* skrócona wersja po odświeżeniu strony */
-.intro.is-quick .env { transition-duration: 0.7s; }
-.intro.is-quick .env-flap { transition-duration: 0.6s; }
-.intro.is-quick .env-card { transition-duration: 1s; }
-.intro.is-quick .env-scene { transition-duration: 0.6s, 1s; }
-.intro.is-quick .env-seal { transition-duration: 0.3s; }
+/* wyraźniejsze, fizyczne odklejenie pieczęci tuż przed otwarciem klapy */
+.intro.p-peel .env-seal {
+  animation: none;
+  transform: translateY(-1.4cqw) rotate(-9deg) scale(1.09);
+  filter: drop-shadow(0 12px 14px rgba(56, 40, 16, 0.36));
+}
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none !important; }

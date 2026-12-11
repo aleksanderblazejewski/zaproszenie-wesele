@@ -7,6 +7,7 @@
 
   var DEFAULT_GUEST = 'Drodzy Goście';
   var WEDDING = new Date('2027-08-08T15:00:00+02:00');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* --- Toast --------------------------------------------------------------- */
 
@@ -91,17 +92,93 @@
     showPage();
   }
 
-  /* --- Nawigacja -------------------------------------------------------------------- */
+  // Przycisk powtórzenia koperty w stopce
+  var replayBtn = document.getElementById('intro-replay');
+  if (replayBtn) {
+    if (reduced.matches || !window.weddingIntro) {
+      replayBtn.hidden = true;
+    } else {
+      replayBtn.addEventListener('click', function () {
+        window.weddingIntro.play();
+      });
+    }
+  }
+
+  /* --- Nawigacja, pasek postępu i subtelna głębia hero ------------------------- */
 
   var nav = document.getElementById('nav');
   var toggle = document.getElementById('nav-toggle');
   var links = document.getElementById('nav-links');
+  var progressBar = document.getElementById('read-progress');
+  var heroSection = document.querySelector('.hero');
+  var wideMedia = window.matchMedia('(min-width: 821px)');
+  var scrollRaf = 0;
+
+  function updateScrollEffects() {
+    scrollRaf = 0;
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (nav) nav.classList.toggle('is-scrolled', y > 24);
+
+    if (progressBar) {
+      var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+      progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      progressBar.classList.toggle('is-on', y > 32);
+    }
+
+    if (heroSection && !reduced.matches && wideMedia.matches) {
+      var h = heroSection.offsetHeight || window.innerHeight;
+      var ratio = Math.min(1, Math.max(0, y / h));
+      heroSection.style.setProperty('--hero-shift', (ratio * 24).toFixed(2) + 'px');
+    } else if (heroSection) {
+      heroSection.style.removeProperty('--hero-shift');
+    }
+  }
 
   function onScroll() {
-    if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 24);
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollEffects);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  window.addEventListener('resize', onScroll, { passive: true });
+  updateScrollEffects();
+
+  // Aktywna sekcja w nawigacji (scroll-spy)
+  if (links && 'IntersectionObserver' in window) {
+    var navAnchors = Array.prototype.slice.call(links.querySelectorAll('a[href^="#"]'));
+    var spyMap = {};
+    var spyTargets = [];
+    navAnchors.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var sec = document.getElementById(id);
+      if (sec) {
+        spyMap[id] = a;
+        spyTargets.push(sec);
+      }
+    });
+    function setActiveNav(id) {
+      navAnchors.forEach(function (a) {
+        var on = id && spyMap[id] === a;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    var visibleSections = new Map();
+    var spyIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visibleSections.set(entry.target.id, entry.intersectionRatio);
+        else visibleSections.delete(entry.target.id);
+      });
+      if (window.scrollY < 160) { setActiveNav(null); return; }
+      var bestId = null;
+      var bestRatio = 0;
+      visibleSections.forEach(function (ratio, id) {
+        if (ratio > bestRatio) { bestRatio = ratio; bestId = id; }
+      });
+      if (bestId) setActiveNav(bestId);
+    }, { rootMargin: '-25% 0px -45% 0px', threshold: [0, 0.15, 0.4, 0.7] });
+    spyTargets.forEach(function (sec) { spyIo.observe(sec); });
+  }
 
   var toggleLabel = toggle && toggle.querySelector('.sr-only');
 
@@ -139,9 +216,9 @@
   /* --- Odsłanianie przy przewijaniu ---------------------------------------------------- */
 
   // kolejne wiersze w jednej grupie dostają małe opóźnienie
-  document.querySelectorAll('.info-list, .places-grid').forEach(function (group) {
+  document.querySelectorAll('.info-list, .places-grid, .timeline').forEach(function (group) {
     Array.prototype.forEach.call(group.querySelectorAll('[data-reveal]'), function (el, i) {
-      el.style.setProperty('--d', (i % 4) * 0.12 + 's');
+      el.style.setProperty('--d', (i % 6) * 0.09 + 's');
     });
   });
 
@@ -193,7 +270,7 @@
     seconds: ['sekunda', 'sekundy', 'sekund']
   };
 
-  // Bęben cyfry: pas 9..0 + jedna komórka zapasowa na przejście 0 → 9 (albo 0 → 3 przy godzinach)
+  // Bęben cyfry: pas 9..0 + jedna komórka zapasowa na przejście 0 → 9 (albo 0 → 5 / 3 / 2)
   function Drum(holder) {
     var drum = document.createElement('span');
     drum.className = 'drum';
@@ -220,14 +297,15 @@
   Drum.prototype.set = function (d, wind) {
     var self = this;
     if (d === this.value) return;
+    clearTimeout(this.t);
     this.reel.classList.toggle('is-wind', !!wind);
-    if (!wind && d > this.value) {
-      // licznik maleje: przejście w górę ("zawinięcie") przewija o jedną pozycję dalej
+    // naturalne zawinięcie w dół o 1 pozycję (0 → 9, 0 → 5, 0 → 3, 0 → 2)
+    var isWrap = !wind && this.value === 0 && (d === 9 || d === 5 || d === 3 || d === 2);
+    if (isWrap) {
       this.spare.textContent = d;
-      this.place(9 - this.value, true);
+      this.place(9, true);
       void this.reel.offsetWidth;
       this.place(10, false);
-      clearTimeout(this.t);
       this.t = setTimeout(function () { self.place(9 - d, true); }, 850);
     } else {
       this.place(9 - d, false);
@@ -327,10 +405,10 @@
 
   var EVENT = {
     title: 'Ślub i wesele Emilii i Aleksandra',
-    details: '15:00 Ceremonia: Parafia pw. Przemienienia Pańskiego, Opławiec, Bydgoszcz\n' +
-             'Wesele: Dwór Hulanka, ul. Pawłówek 6, 85-438 Bydgoszcz\n\n' +
+    details: '15:00 Ceremonia: Parafia pw. Przemienienia Pańskiego, ul. Sanatoryjna 45, 85-474 Bydgoszcz (Opławiec)\n' +
+             '16:30 Wesele: Dwór Hulanka, ul. Pawłówek 6, 85-438 Bydgoszcz\n\n' +
              'Prosimy o odpowiedź do 1 maja 2027.',
-    location: 'Parafia pw. Przemienienia Pańskiego, Opławiec, Bydgoszcz',
+    location: 'Parafia pw. Przemienienia Pańskiego, ul. Sanatoryjna 45, 85-474 Bydgoszcz',
     start: '20270808T130000Z',
     end: '20270809T030000Z'
   };
@@ -363,6 +441,11 @@
         'SUMMARY:' + esc(EVENT.title),
         'DESCRIPTION:' + esc(EVENT.details),
         'LOCATION:' + esc(EVENT.location),
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Jutro ślub Emilii i Aleksandra o 15:00!',
+        'END:VALARM',
         'END:VEVENT', 'END:VCALENDAR'
       ].join('\r\n');
       var url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
@@ -373,7 +456,7 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      toast('Pobrano plik kalendarza');
+      toast('Pobrano plik kalendarza z przypomnieniem');
     });
   }
 
@@ -390,20 +473,39 @@
     current = (i + items.length) % items.length;
     var item = items[current];
     var thumb = item.querySelector('img');
-    var img = document.createElement('img');
     var fullSrc = item.getAttribute('data-full') || thumb.src;
-    // od razu miniatura (już w pamięci), ostra wersja podmienia się po wczytaniu;
-    // proporcje z miniatury trzymają ramę w docelowym rozmiarze, bez skoku
+
+    // kontener zachowuje dokładny wymiar, pełne zdjęcie wchodzi płynnie przez opacity
+    var media = document.createElement('div');
+    media.className = 'lb-media';
+    var img = document.createElement('img');
     img.src = thumb.currentSrc || thumb.src;
     img.alt = thumb.alt;
     if (thumb.naturalWidth && thumb.naturalHeight) {
-      img.style.setProperty('--r', thumb.naturalWidth / thumb.naturalHeight);
+      var r = thumb.naturalWidth / thumb.naturalHeight;
+      media.style.setProperty('--r', r);
+      media.classList.add('is-sized');
+      img.style.setProperty('--r', r);
       img.classList.add('is-sized');
     }
-    lbFrame.replaceChildren(img);
-    var full = new Image();
-    full.onload = function () { if (items[current] === item) img.src = full.src; };
-    full.src = fullSrc;
+    media.appendChild(img);
+    lbFrame.replaceChildren(media);
+    lbFrame.style.transform = '';
+    lbFrame.style.opacity = '';
+
+    if (fullSrc && fullSrc !== img.src) {
+      var fullImg = document.createElement('img');
+      fullImg.className = 'lb-full';
+      fullImg.alt = thumb.alt;
+      fullImg.onload = function () {
+        if (items[current] === item) {
+          fullImg.classList.add('is-ready');
+        }
+      };
+      fullImg.src = fullSrc;
+      media.appendChild(fullImg);
+    }
+
     // sąsiednie zdjęcia czekają już w pamięci podręcznej
     [current - 1, current + 1].forEach(function (n) {
       var near = items[(n + items.length) % items.length];
@@ -439,36 +541,96 @@
     lb.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') showItem(current - 1);
       if (e.key === 'ArrowRight') showItem(current + 1);
+      if (e.key === 'Home') { e.preventDefault(); showItem(0); }
+      if (e.key === 'End') { e.preventDefault(); showItem(items.length - 1); }
     });
     lb.addEventListener('close', function () {
       document.documentElement.classList.remove('lb-locked');
+      lbFrame.style.transform = '';
+      lbFrame.style.opacity = '';
       lbFrame.replaceChildren();
       if (lastFocus) lastFocus.focus();
     });
 
-    // przesunięcie palcem na telefonie
+    // przesunięcie palcem na telefonie: w bok = zmiana zdjęcia, w dół = zamknięcie
     var startX = null;
-    lb.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    var startY = null;
+    lb.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener('touchmove', function (e) {
+      if (startX === null || startY === null || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - startX;
+      var dy = e.touches[0].clientY - startY;
+      if (dy > 16 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        lbFrame.style.transform = 'translateY(' + Math.min(dy * 0.65, 140).toFixed(1) + 'px)';
+        lbFrame.style.opacity = String(Math.max(0.35, 1 - dy / 340));
+      }
+    }, { passive: true });
     lb.addEventListener('touchend', function (e) {
-      if (startX === null) return;
+      if (startX === null || startY === null) return;
       var dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 50) showItem(current + (dx < 0 ? 1 : -1));
+      var dy = e.changedTouches[0].clientY - startY;
       startX = null;
+      startY = null;
+      if (dy > 85 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        lb.close();
+        return;
+      }
+      lbFrame.style.transform = '';
+      lbFrame.style.opacity = '';
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        showItem(current + (dx < 0 ? 1 : -1));
+      }
     });
   }
 
-  /* --- Generator linków ------------------------------------------------------------------------- */
+  /* --- Generator linków (?para) ------------------------------------------------------------------ */
 
   var gen = document.getElementById('gen');
   var genOpen = document.getElementById('gen-open');
   var genName = document.getElementById('gen-name');
   var genOut = document.getElementById('gen-out');
   var genCopy = document.getElementById('gen-copy');
+  var genPreview = document.getElementById('gen-preview');
+  var genTabSingle = document.getElementById('gen-tab-single');
+  var genTabBatch = document.getElementById('gen-tab-batch');
+  var genPanelSingle = document.getElementById('gen-panel-single');
+  var genPanelBatch = document.getElementById('gen-panel-batch');
+  var genBatchIn = document.getElementById('gen-batch-in');
+  var genBatchOut = document.getElementById('gen-batch-out');
+  var genBatchCopy = document.getElementById('gen-batch-copy');
+  var genBatchCsv = document.getElementById('gen-batch-csv');
 
-  function genLink() {
+  function buildGuestUrl(name) {
     var base = window.location.origin + window.location.pathname;
-    var name = genName.value.trim();
-    return name ? base + '?gosc=' + encodeURIComponent(name).replace(/%20/g, '+') : '';
+    var clean = (name || '').trim();
+    return clean ? base + '?gosc=' + encodeURIComponent(clean).replace(/%20/g, '+') : '';
+  }
+
+  function batchEntries() {
+    if (!genBatchIn) return [];
+    return genBatchIn.value
+      .split(/\r?\n/)
+      .map(function (line) { return line.trim(); })
+      .filter(Boolean)
+      .map(function (name) { return { name: name, url: buildGuestUrl(name) }; });
+  }
+
+  function setGenTab(mode) {
+    var single = mode === 'single';
+    if (genTabSingle && genTabBatch) {
+      genTabSingle.classList.toggle('is-active', single);
+      genTabSingle.setAttribute('aria-selected', String(single));
+      genTabBatch.classList.toggle('is-active', !single);
+      genTabBatch.setAttribute('aria-selected', String(!single));
+    }
+    if (genPanelSingle) genPanelSingle.hidden = !single;
+    if (genPanelBatch) genPanelBatch.hidden = single;
+    if (single && genName) genName.focus();
+    if (!single && genBatchIn) genBatchIn.focus();
   }
 
   // generator widzi tylko Para Młoda: adres z ?para (np. index.html?para)
@@ -476,16 +638,65 @@
   if (genOpen) genOpen.hidden = !isCouple;
 
   if (isCouple && gen && genOpen && typeof gen.showModal === 'function') {
-    genOpen.addEventListener('click', function () { gen.showModal(); genName.focus(); });
+    genOpen.addEventListener('click', function () {
+      gen.showModal();
+      setGenTab('single');
+    });
+
+    if (genTabSingle) genTabSingle.addEventListener('click', function () { setGenTab('single'); });
+    if (genTabBatch) genTabBatch.addEventListener('click', function () { setGenTab('batch'); });
+
     genName.addEventListener('input', function () {
-      genOut.textContent = genLink() || 'Link pojawi się tutaj';
+      var link = buildGuestUrl(genName.value);
+      genOut.textContent = link || 'Link pojawi się tutaj';
+      if (genPreview) {
+        genPreview.hidden = !link;
+        if (link) genPreview.href = link;
+      }
     });
     genCopy.addEventListener('click', function () {
-      var link = genLink();
+      var link = buildGuestUrl(genName.value);
       if (!link) { toast('Najpierw wpiszcie zwrot do Gościa'); genName.focus(); return; }
       copyText(link)
         .then(function () { toast('Skopiowano link'); })
         .catch(function () { toast('Nie udało się skopiować linku'); });
     });
+
+    if (genBatchIn && genBatchOut) {
+      genBatchIn.addEventListener('input', function () {
+        var list = batchEntries();
+        genBatchOut.textContent = list.length
+          ? list.map(function (it) { return it.name + ' — ' + it.url; }).join('\n')
+          : 'Wpiszcie listę powyżej, aby wygenerować linki';
+      });
+    }
+    if (genBatchCopy) {
+      genBatchCopy.addEventListener('click', function () {
+        var list = batchEntries();
+        if (!list.length) { toast('Najpierw wpiszcie listę Gości'); genBatchIn.focus(); return; }
+        var text = list.map(function (it) { return it.name + ' — ' + it.url; }).join('\n');
+        copyText(text)
+          .then(function () { toast('Skopiowano ' + list.length + ' ' + plural(list.length, 'link', 'linki', 'linków')); })
+          .catch(function () { toast('Nie udało się skopiować listy linków'); });
+      });
+    }
+    if (genBatchCsv) {
+      genBatchCsv.addEventListener('click', function () {
+        var list = batchEntries();
+        if (!list.length) { toast('Najpierw wpiszcie listę Gości'); genBatchIn.focus(); return; }
+        function csvEsc(s) { return '"' + s.replace(/"/g, '""') + '"'; }
+        var rowsCsv = ['Gosc,Link'].concat(list.map(function (it) { return csvEsc(it.name) + ',' + csvEsc(it.url); }));
+        var blob = new Blob(['\uFEFF' + rowsCsv.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'linki-zaproszenia-2027.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('Pobrano plik CSV (' + list.length + ' ' + plural(list.length, 'pozycja', 'pozycje', 'pozycji') + ')');
+      });
+    }
   }
 })();
